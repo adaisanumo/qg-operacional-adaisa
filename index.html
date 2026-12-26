@@ -134,13 +134,14 @@
       cursor: pointer;
     }
 
-    .agent img {
-      height: clamp(78px, 12.5%, 135px);
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
-      user-select: none;
-    }
+.agent img {
+  height: 58px;      /* tamanho fixo proporcional ao escritório isométrico */
+  max-height: 72px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+  user-select: none;
+}
 
     .agent-tag {
       margin-top: 2px;
