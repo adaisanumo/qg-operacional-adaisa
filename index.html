@@ -1,1 +1,403 @@
-[https://adaisanumo.github.io/qg-operacional-adaisa/](https://adaisanumo.github.io/qg-operacional-adaisa/)
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QG Operacional da Adaísa — Central de Agentes</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #121821;
+      --panel-2: #18202c;
+      --border: rgba(212, 175, 55, 0.24);
+      --gold: #d4af37;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --lucia: #b892e8;
+      --joao: #6ab4ff;
+      --marcelly: #ff8fb1;
+      --luciano: #8ccf7e;
+      --julia: #f5a65b;
+      --renata: #5ce1c6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    .modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button:hover { border-color: var(--gold); }
+    button.active {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f1722;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .stage-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      max-width: 220px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(15, 21, 32, 0.92);
+      border: 1.5px solid var(--accent, var(--gold));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 12px;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+
+    .bubble strong {
+      display: block;
+      color: var(--accent, var(--gold));
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 460px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs button {
+      border: 0;
+      border-radius: 0;
+      padding: 12px;
+      background: transparent;
+    }
+
+    .tabs button.active {
+      background: var(--panel-2);
+      color: var(--gold);
+      box-shadow: inset 0 -2px 0 var(--gold);
+    }
+
+    .tab-content {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent, var(--gold));
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .msg .who {
+      font-weight: 700;
+      color: var(--accent, var(--gold));
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+
+    .approval {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .approval-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .command-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+
+    .command-bar input {
+      flex: 1;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>QG Operacional — Central de Agentes</span>
+    </div>
+    <div class="modes">
+      <button id="btn-trabalho" class="active" onclick="setMode('trabalho')">Trabalhando</button>
+      <button id="btn-cafe" onclick="setMode('cafe')">Pausa pro Café</button>
+      <button id="btn-reuniao" onclick="setMode('reuniao')">Reunião Marcelly → Júlia</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-wrap" id="stage">
+      <img id="scene-img" class="stage-img" src="./desktop_avatares.jpeg" alt="Escritório isométrico do QG" />
+      <div id="bubbles"></div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="tabs">
+        <button id="tab-chat-btn" class="active" onclick="switchTab('chat')">Sala de Reunião</button>
+        <button id="tab-alcadas-btn" onclick="switchTab('alcadas')">Fila de Alçadas</button>
+      </div>
+      <div id="tab-chat" class="tab-content"></div>
+      <div id="tab-alcadas" class="tab-content hidden"></div>
+    </aside>
+  </main>
+
+  <form class="command-bar" onsubmit="sendCommand(event)">
+    <input id="cmd-input" type="text" placeholder="Enviar comando via Renata (ex.: revisar fluxo de caixa ou aprovar pauta)..." required />
+    <button type="submit" class="active">Enviar à Renata</button>
+  </form>
+
+  <script>
+    const ASSETS = {
+      trabalho: "./desktop_avatares.jpeg",
+      cafe: "./avatares_cafe.png",
+      reuniao: "./avatares_sentados_frente.png"
+    };
+
+    const MODES = {
+      trabalho: {
+        scene: ASSETS.trabalho,
+        bubbles: [
+          { name: "Lúcia", color: "var(--lucia)", x: 29, y: 31, text: "João, 12 slides?! É carrossel!" },
+          { name: "João", color: "var(--joao)", x: 42, y: 26, text: "Deixa o designer criar, Lú!" },
+          { name: "Marcelly", color: "var(--marcelly)", x: 67, y: 33, text: "Olha esse look pra Albânia!" },
+          { name: "Luciano", color: "var(--luciano)", x: 15, y: 58, text: "Conferindo o fluxo de caixa..." },
+          { name: "Júlia", color: "var(--julia)", x: 36, y: 74, text: "Sem boleto na Albânia, Marcelly!" },
+          { name: "Renata", color: "var(--renata)", x: 63, y: 45, text: "Café pronto na copa, pessoal!" }
+        ],
+        chat: [
+          { who: "Renata", color: "var(--renata)", text: "Equipe em operação normal nas 5 zonas." },
+          { who: "Luciano", color: "var(--luciano)", text: "DRE e conciliação em revisão." },
+          { who: "Lúcia", color: "var(--lucia)", text: "Fechando estrutura do carrossel com João." }
+        ]
+      },
+      cafe: {
+        scene: ASSETS.cafe,
+        bubbles: [
+          { name: "Renata", color: "var(--renata)", text: "Pausa rápida de 10 min na copa." },
+          { name: "João", color: "var(--joao)", text: "Café duplo salva qualquer briefing." }
+        ],
+        chat: [
+          { who: "Renata", color: "var(--renata)", text: "Modo Pausa pro Café ativado." },
+          { who: "Marcelly", color: "var(--marcelly)", text: "Aproveitando para alinhar roteiro da viagem." }
+        ]
+      },
+      reuniao: {
+        scene: ASSETS.reuniao,
+        bubbles: [
+          { name: "Marcelly", color: "var(--marcelly)", text: "Júlia, preciso validar o orçamento da rota." },
+          { name: "Júlia", color: "var(--julia)", text: "Vamos revisar margem e alçada agora." }
+        ],
+        chat: [
+          { who: "Marcelly", color: "var(--marcelly)", text: "Abri pauta de viagem e custos com a Júlia." },
+          { who: "Júlia", color: "var(--julia)", text: "Item enviado para a Fila de Alçadas." }
+        ]
+      }
+    };
+
+    const approvals = [
+      { id: 1, title: "Aprovar orçamento da rota (Marcelly → Júlia)", status: "Pendente" },
+      { id: 2, title: "Liberar fechamento mensal BPO (Luciano → Renata)", status: "Pendente" }
+    ];
+
+    let currentMode = "trabalho";
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".modes button").forEach(b => b.classList.remove("active"));
+      document.getElementById("btn-" + mode).classList.add("active");
+
+      const cfg = MODES[mode];
+      const img = document.getElementById("scene-img");
+      img.src = cfg.scene;
+      img.onerror = () => { img.src = ASSETS.trabalho; };
+
+      const bubblesEl = document.getElementById("bubbles");
+      bubblesEl.innerHTML = cfg.bubbles.map(b => `
+        <div class="bubble" style="left:${b.x}%;top:${b.y}%;--accent:${b.color}">
+          <strong>${b.name}</strong>${b.text}
+        </div>
+      `).join("");
+
+      renderChat(cfg.chat);
+    }
+
+    function renderChat(items) {
+      const el = document.getElementById("tab-chat");
+      el.innerHTML = items.map(m => `
+        <div class="msg" style="--accent:${m.color}">
+          <div class="who">${m.who}</div>
+          <div>${m.text}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderApprovals() {
+      const el = document.getElementById("tab-alcadas");
+      el.innerHTML = approvals.map(a => `
+        <div class="approval">
+          <div><strong>${a.title}</strong></div>
+          <div style="color:var(--muted);font-size:12px;margin-top:4px;">Status: ${a.status}</div>
+          ${a.status === "Pendente" ? `
+            <div class="approval-actions">
+              <button class="active" onclick="decide(${a.id}, 'Aprovado')">Aprovar</button>
+              <button onclick="decide(${a.id}, 'Ajustar')">Solicitar ajuste</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    function decide(id, status) {
+      const item = approvals.find(a => a.id === id);
+      if (item) item.status = status;
+      renderApprovals();
+    }
+
+    function switchTab(tab) {
+      const isChat = tab === "chat";
+      document.getElementById("tab-chat").classList.toggle("hidden", !isChat);
+      document.getElementById("tab-alcadas").classList.toggle("hidden", isChat);
+      document.getElementById("tab-chat-btn").classList.toggle("active", isChat);
+      document.getElementById("tab-alcadas-btn").classList.toggle("active", !isChat);
+    }
+
+    function sendCommand(e) {
+      e.preventDefault();
+      const input = document.getElementById("cmd-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const chatEl = document.getElementById("tab-chat");
+      chatEl.innerHTML += `
+        <div class="msg" style="--accent:var(--gold)">
+          <div class="who">Adaísa → Renata</div>
+          <div>${text}</div>
+        </div>
+        <div class="msg" style="--accent:var(--renata)">
+          <div class="who">Renata</div>
+          <div>Comando recebido e roteado para a equipe.</div>
+        </div>
+      `;
+      chatEl.scrollTop = chatEl.scrollHeight;
+      input.value = "";
+      switchTab("chat");
+    }
+
+    setMode("trabalho");
+    renderApprovals();
+  </script>
+</body>
+</html>
