@@ -111,20 +111,38 @@
     }
 
     .stage-img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
+    #chairs-layer,
+    #props-layer,
     #agents-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
     }
 
+    #chairs-layer { z-index: 8; }
+    #agents-layer { z-index: 10; }
+    #props-layer  { z-index: 22; }
+
+    .layer-prop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      user-select: none;
+    }
+
     .agent {
       position: absolute;
+      z-index: var(--z, 10);
       transform: translate(-50%, -100%);
       transition: left 2.2s ease-in-out, top 2.2s ease-in-out;
       display: flex;
@@ -134,14 +152,16 @@
       cursor: pointer;
     }
 
-.agent img {
-  height: 58px;      /* tamanho fixo proporcional ao escritório isométrico */
-  max-height: 72px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
-  user-select: none;
-}
+    .agent:hover { z-index: 45; }
+
+    .agent img {
+      height: 82px;
+      max-height: 92px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+      user-select: none;
+    }
 
     .agent-tag {
       margin-top: 2px;
@@ -161,19 +181,19 @@
       left: 50%;
       transform: translateX(-50%);
       margin-bottom: 10px;
-      min-width: 130px;
-      max-width: 220px;
-      padding: 6px 10px;
+      min-width: 110px;
+      max-width: 165px;
+      padding: 5px 8px;
       border-radius: 10px;
-      background: rgba(15, 21, 32, 0.95);
+      background: rgba(15, 21, 32, 0.96);
       border: 1.5px solid var(--accent, var(--gold));
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      font-size: 11.5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      font-size: 10.5px;
       line-height: 1.25;
       color: var(--text);
       text-align: center;
       white-space: normal;
-      z-index: 20;
+      z-index: 60;
     }
 
     .bubble::after {
@@ -188,7 +208,7 @@
 
     .bubble strong {
       display: block;
-      font-size: 10.5px;
+      font-size: 10px;
       color: var(--accent, var(--gold));
       margin-bottom: 2px;
     }
@@ -298,7 +318,20 @@
   <main class="layout">
     <section class="stage-wrap" id="stage">
       <img id="scene-img" class="stage-img" src="./escritorio.png" alt="Escritório vazio do QG" />
+      <div id="chairs-layer">
+        <img class="layer-prop" src="./cadeira_lucia.png" alt="" onerror="this.remove()" />
+        <img class="layer-prop" src="./cadeira_joao.png" alt="" onerror="this.remove()" />
+        <img class="layer-prop" src="./cadeira_luciano.png" alt="" onerror="this.remove()" />
+        <img class="layer-prop" src="./cadeira_copa.png" alt="" onerror="this.remove()" />
+      </div>
       <div id="agents-layer"></div>
+      <div id="props-layer">
+        <img class="layer-prop" src="./mesa_recepcao.png" alt="" onerror="this.remove()" />
+        <img class="layer-prop" src="./mesa_lucia.png" alt="" onerror="this.remove()" />
+        <img class="layer-prop" src="./mesa_joao.png" alt="" onerror="this.remove()" />
+        <img class="layer-prop" src="./mesa_luciano.png" alt="" onerror="this.remove()" />
+        <img class="layer-prop" src="./mesa_julia.png" alt="" onerror="this.remove()" />
+      </div>
     </section>
 
     <aside class="sidebar">
@@ -318,17 +351,17 @@
 
   <script>
     const COFFEE_SPOTS = [
-      { x: 58, y: 84 },
-      { x: 64, y: 86 },
-      { x: 70, y: 84 },
-      { x: 76, y: 86 },
-      { x: 82, y: 84 },
-      { x: 87, y: 86 }
+      { x: 56, y: 86 },
+      { x: 63, y: 89 },
+      { x: 70, y: 86 },
+      { x: 77, y: 89 },
+      { x: 84, y: 86 },
+      { x: 91, y: 89 }
     ];
 
     const MEETING_SPOTS = {
-      marcelly: { x: 66, y: 79, pose: "sentados_frente" },
-      julia: { x: 77, y: 79, pose: "sentados_costas" }
+      marcelly: { x: 68, y: 84, pose: "sentados_frente" },
+      julia: { x: 80, y: 86, pose: "sentados_costas" }
     };
 
     const AGENTS = [
@@ -347,7 +380,7 @@
       x: a.desk.x,
       y: a.desk.y,
       pose: a.desk.pose,
-      bubble: a.quoteDesk,
+      bubble: idx < 2 ? a.quoteDesk : "",
       bubbleTimer: null
     }));
 
@@ -366,7 +399,7 @@
     function renderAgents() {
       const layer = document.getElementById("agents-layer");
       layer.innerHTML = state.map(ag => `
-        <div class="agent" id="agent-${ag.id}" style="left:${ag.x}%;top:${ag.y}%;--accent:${ag.color}" onclick="triggerAgentCoffee('${ag.id}')">
+        <div class="agent" id="agent-${ag.id}" style="left:${ag.x}%;top:${ag.y}%;--accent:${ag.color};--z:${Math.round(ag.y)}" onclick="triggerAgentCoffee('${ag.id}')">
           ${showBubbles && ag.bubble ? `<div class="bubble"><strong>${ag.name}</strong>${ag.bubble}</div>` : ""}
           <img src="${spritePath(ag.pose, ag.id)}" alt="${ag.name}" onerror="this.src='./${ag.id}.png'" />
           <span class="agent-tag">${ag.name}</span>
@@ -410,7 +443,7 @@
         if (mode === "reuniao" && (ag.id === "marcelly" || ag.id === "julia")) return;
         ag.status = "cafe";
         ag.pose = "cafe";
-        setBubble(ag, ag.quoteCafe, 6000);
+        setBubble(ag, ag.quoteCafe, 5500);
       }, 2300);
 
       setTimeout(() => {
@@ -425,7 +458,7 @@
           if (mode !== "autonomo") return;
           ag.status = "desk";
           ag.pose = ag.desk.pose;
-          setBubble(ag, ag.quoteDesk, 5000);
+          setBubble(ag, ag.quoteDesk, 4500);
         }, 2300);
       }, stayMs);
     }
@@ -457,21 +490,22 @@
       document.getElementById("btn-" + nextMode).classList.add("active");
 
       if (nextMode === "autonomo") {
-        state.forEach(ag => {
+        state.forEach((ag, idx) => {
           ag.status = "desk";
           ag.pose = ag.desk.pose;
           ag.x = ag.desk.x;
           ag.y = ag.desk.y;
-          ag.bubble = ag.quoteDesk;
+          ag.bubble = idx < 2 ? ag.quoteDesk : "";
         });
         pushChat("Renata", "var(--renata)", "Rotina autônoma ativa: cada agente decide suas pausas.");
       } else if (nextMode === "cafe") {
-        state.forEach(ag => {
+        state.forEach((ag, idx) => {
           ag.status = "cafe";
           ag.pose = "cafe";
           ag.x = ag.spot.x;
           ag.y = ag.spot.y;
-          ag.bubble = ag.quoteCafe;
+          // Evita 6 balões encavalados na copa ao mesmo tempo
+          ag.bubble = idx % 2 === 0 ? ag.quoteCafe : "";
         });
         pushChat("Renata", "var(--renata)", "Pausa coletiva na copa ativada.");
       } else if (nextMode === "reuniao") {
@@ -567,7 +601,7 @@
       sendAgentToCafe(chosen, 14000);
     }, 18000);
 
-    pushChat("Renata", "var(--renata)", "QG online com sprites individuais e rotina autônoma.");
+    pushChat("Renata", "var(--renata)", "QG online com camadas de cadeiras, mesas e rotina autônoma.");
     renderAgents();
     renderApprovals();
   </script>
