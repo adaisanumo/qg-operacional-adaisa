@@ -241,7 +241,7 @@
 
   <main class="layout">
     <section class="stage-wrap" id="stage">
-      <img id="scene-img" class="stage-img" src="./desktop_avatares.jpeg" alt="Escritório isométrico do QG" />
+      <img id="scene-img" class="stage-img" src="./escritorio_avatares.jpeg" alt="Escritório isométrico do QG" />
       <div id="bubbles"></div>
     </section>
 
@@ -262,7 +262,7 @@
 
   <script>
     const ASSETS = {
-      trabalho: "./desktop_avatares.jpeg",
+      trabalho: "./escritorio_avatares.jpeg",
       cafe: "./avatares_cafe.png",
       reuniao: "./avatares_sentados_frente.png"
     };
@@ -287,8 +287,8 @@
       cafe: {
         scene: ASSETS.cafe,
         bubbles: [
-          { name: "Renata", color: "var(--renata)", text: "Pausa rápida de 10 min na copa." },
-          { name: "João", color: "var(--joao)", text: "Café duplo salva qualquer briefing." }
+          { name: "Renata", color: "var(--renata)", x: 38, y: 36, text: "Pausa rápida de 10 min na copa." },
+          { name: "João", color: "var(--joao)", x: 62, y: 40, text: "Café duplo salva qualquer briefing." }
         ],
         chat: [
           { who: "Renata", color: "var(--renata)", text: "Modo Pausa pro Café ativado." },
@@ -298,8 +298,8 @@
       reuniao: {
         scene: ASSETS.reuniao,
         bubbles: [
-          { name: "Marcelly", color: "var(--marcelly)", text: "Júlia, preciso validar o orçamento da rota." },
-          { name: "Júlia", color: "var(--julia)", text: "Vamos revisar margem e alçada agora." }
+          { name: "Marcelly", color: "var(--marcelly)", x: 36, y: 38, text: "Júlia, preciso validar o orçamento da rota." },
+          { name: "Júlia", color: "var(--julia)", x: 64, y: 38, text: "Vamos revisar margem e alçada agora." }
         ],
         chat: [
           { who: "Marcelly", color: "var(--marcelly)", text: "Abri pauta de viagem e custos com a Júlia." },
